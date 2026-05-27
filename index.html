@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Practice Game — Grade 7 Math</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark: #1a2a4a;
+    --blue-mid: #2c4a7c;
+    --blue-light: #3a6bbf;
+    --accent: #f0a500;
+    --green: #27ae60;
+    --red: #e74c3c;
+    --locked: #7f8c8d;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1a2a4a;
+    --text-light: #5a6a7a;
+    --border: #d0d8e8;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    color: #fff;
+    padding: 20px 32px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+  .header-title h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header-title p  { font-size: 0.9rem; opacity: 0.8; margin-top: 2px; }
+
+  /* Score Panel */
+  .score-panel {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .score-box {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 8px 18px;
+    text-align: center;
+    min-width: 80px;
+  }
+  .score-box .label { font-size: 0.7rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; }
+  .score-box .value { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+  .score-box .value.accent { color: var(--accent); }
+
+  /* Progress bar */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+  }
+  .progress-label { font-size: 0.8rem; opacity: 0.8; white-space: nowrap; }
+  .progress-bar-bg {
+    flex: 1;
+    height: 14px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60, #f0a500);
+    border-radius: 7px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-pct { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+
+  /* Reset btn */
+  .btn-reset {
+    background: rgba(231,76,60,0.8);
+    border: 1px solid rgba(231,76,60,0.6);
+    color: #fff;
+    font-size: 0.78rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-reset:hover { background: rgba(231,76,60,1); }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: flex;
+    gap: 3px;
+    padding-top: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    border-radius: 8px 8px 0 0;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+    position: relative;
+  }
+  .tab-btn:hover:not(.locked) { background: rgba(255,255,255,0.18); color: #fff; }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--blue-dark);
+    border-bottom: 3px solid var(--accent);
+  }
+  .tab-btn.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .lock-icon { margin-left: 5px; font-size: 0.8em; }
+
+  /* ── Main Content ── */
+  main { max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+  }
+  .card h2 { font-size: 1.2rem; color: var(--blue-dark); margin-bottom: 14px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+  .card h3 { font-size: 1rem; color: var(--blue-mid); margin: 14px 0 8px; }
+  .card p  { line-height: 1.7; color: var(--text); margin-bottom: 8px; }
+
+  /* Info / formula boxes */
+  .info-box {
+    background: #eef4ff;
+    border-left: 4px solid var(--blue-light);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 0.93rem;
+    line-height: 1.7;
+  }
+  .formula-box {
+    background: #fff8e6;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.97rem;
+    line-height: 1.8;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.93rem; }
+  th { background: var(--blue-dark); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f7faff; }
+
+  /* ── Question Box ── */
+  .question-box {
+    background: #f7f9fd;
+    border: 2px solid var(--blue-light);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .question-text {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--blue-dark);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Answer input */
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  input[type="text"], input[type="number"] {
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-size: 1rem;
+    width: 160px;
+    transition: border-color 0.2s;
+    outline: none;
+    color: var(--text);
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: var(--blue-light); }
+
+  /* Multiple choice */
+  .mc-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .mc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f0f4f8;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+  .mc-option:hover { border-color: var(--blue-light); background: #e8f0ff; }
+  .mc-option.selected { border-color: var(--blue-light); background: #d8e8ff; }
+  .mc-option.correct-opt { border-color: var(--green); background: #d4f5e2; }
+  .mc-option.wrong-opt   { border-color: var(--red);   background: #fde8e8; }
+  .mc-option input[type="radio"] { accent-color: var(--blue-light); }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 22px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--blue-light); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { opacity: 0.88; }
+  .btn-hint { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+  .btn-hint:hover { background: #ffe8a1; }
+  .btn-solution { background: #e8eeff; color: var(--blue-mid); border: 1px solid var(--blue-light); }
+  .btn-solution:hover { background: #d0dcff; }
+  .btn-next { background: var(--accent); color: #fff; }
+  .btn-next:hover { opacity: 0.88; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* Feedback */
+  .feedback {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback.correct { background: #d4f5e2; border: 1px solid #27ae60; color: #1a6b3c; }
+  .feedback.wrong   { background: #fde8e8; border: 1px solid #e74c3c; color: #8b1a1a; }
+  .feedback.show    { display: block; }
+
+  /* Hint / Solution boxes */
+  .hint-box, .solution-box {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    display: none;
+  }
+  .hint-box { background: #fff8e6; border: 1px solid var(--accent); }
+  .hint-box.show, .solution-box.show { display: block; }
+  .solution-box {
+    background: #eef4ff;
+    border: 1px solid var(--blue-light);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+  }
+  .solution-box p { margin-bottom: 4px; font-family: inherit; }
+
+  /* Victory banner */
+  .victory {
+    display: none;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #fff;
+    text-align: center;
+    border-radius: var(--radius);
+    padding: 36px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(39,174,96,0.35);
+  }
+  .victory.show { display: block; }
+  .victory h2 { font-size: 2rem; margin-bottom: 8px; }
+  .victory p  { font-size: 1.05rem; opacity: 0.9; }
+  .trophy { font-size: 3.5rem; margin-bottom: 10px; display: block; }
+
+  /* Locked panel */
+  .locked-message {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--locked);
+  }
+  .locked-message .lock-big { font-size: 4rem; display: block; margin-bottom: 14px; }
+  .locked-message h3 { font-size: 1.3rem; margin-bottom: 8px; color: var(--text-light); }
+  .locked-message p  { font-size: 0.95rem; color: var(--text-light); }
+
+  /* Module intro badge */
+  .module-badge {
+    display: inline-block;
+    background: var(--blue-dark);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  /* Error */
+  .input-error { color: var(--red); font-size: 0.85rem; margin-top: 4px; display: none; }
+  .input-error.show { display: block; }
+
+  /* Responsive */
+  @media(max-width: 620px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .score-panel { flex-wrap: wrap; gap: 10px; }
+    .card { padding: 18px 14px; }
+    input[type="text"], input[type="number"] { width: 130px; }
+    .btn { padding: 9px 15px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">
+      <h1>&#9711; Circle Practice Game</h1>
+      <p>Grade 7 Mathematics &mdash; Reach 50 points to win!</p>
+    </div>
+    <div class="score-panel">
+      <div class="score-box">
+        <div class="label">Score</div>
+        <div class="value accent" id="hdr-score">0</div>
+      </div>
+      <div class="score-box">
+        <div class="label">Answered</div>
+        <div class="value" id="hdr-answered">0</div>
+      </div>
+      <div class="progress-wrap" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;">
+          <span class="progress-label">Progress to 50 pts</span>
+          <span class="progress-pct" id="hdr-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg" style="width:220px;">
+          <div class="progress-bar-fill" id="hdr-bar"></div>
+        </div>
+      </div>
+      <button class="btn-reset" onclick="resetScore()">&#8635; Reset</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('tab-foundations',this)" data-tab="tab-foundations">&#9711; Circle Foundations</button>
+    <button class="tab-btn" onclick="showTab('tab-radius',this)" data-tab="tab-radius">&#8596; Radius &amp; Diameter</button>
+    <button class="tab-btn" onclick="showTab('tab-circumference',this)" data-tab="tab-circumference">&#8635; Circumference</button>
+    <button class="tab-btn" onclick="showTab('tab-area',this)" data-tab="tab-area">&#9632; Area</button>
+    <button class="tab-btn" onclick="showTab('tab-mixed',this)" data-tab="tab-mixed">&#9733; Mixed Practice</button>
+    <button class="tab-btn locked" id="tab-arc-btn" data-tab="tab-arc">&#128274; Arc Challenge</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════
+       VICTORY BANNER
+  ══════════════════════════════════════ -->
+  <div class="victory" id="victory-banner">
+    <span class="trophy">&#127942;</span>
+    <h2>You reached 50 points!</h2>
+    <p>You completed the Circle Challenge. Outstanding work!</p>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       TAB 1 — CIRCLE FOUNDATIONS
+  ══════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-foundations">
+
+    <div class="card">
+      <span class="module-badge">Module 1</span>
+      <h2>Circle Foundations</h2>
+      <p>Every circle has a center point. The measurements below describe different parts of a circle.</p>
+
+      <table>
+        <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Radius (r)</strong></td><td>Distance from the center to any point on the edge</td><td>r = 5 cm</td></tr>
+          <tr><td><strong>Diameter (d)</strong></td><td>Distance across the circle through the center; equals 2 radii</td><td>d = 10 cm</td></tr>
+          <tr><td><strong>Circumference (C)</strong></td><td>Distance all the way around the circle</td><td>C = 31.4 cm</td></tr>
+          <tr><td><strong>Area (A)</strong></td><td>The space inside the circle</td><td>A = 78.5 cm²</td></tr>
+          <tr><td><strong>&pi; (pi)</strong></td><td>A special number ≈ 3.14 (we use 3.14 in this course)</td><td>&pi; ≈ 3.14</td></tr>
+        </tbody>
+      </table>
+
+      <div class="formula-box">
+        d = 2 &times; r &nbsp;&nbsp;&nbsp;&nbsp; (diameter = twice the radius)<br>
+        r = d &divide; 2 &nbsp;&nbsp;&nbsp;&nbsp; (radius = half the diameter)
+      </div>
+
+      <div class="info-box">
+        <strong>Remember the units:</strong><br>
+        &bull; Circumference is a length &rarr; use cm, m, etc.<br>
+        &bull; Area is a surface &rarr; use cm&sup2;, m&sup2;, etc.
+      </div>
+    </div>
+
+    <!-- Foundations Quiz -->
+    <div class="card" id="foundations-quiz-card">
+      <h2>Quick Check Questions</h2>
+      <p>Answer each question below. You earn <strong>1 point</strong> for each correct answer.</p>
+      <div id="foundations-q-area"></div>
+    </div>
+
+  </div><!-- /tab-foundations -->
+
+
+  <!-- ══════════════════════════════════════
+       TAB 2 — RADIUS & DIAMETER
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-radius">
+
+    <div class="card">
+      <span class="module-badge">Module 2</span>
+      <h2>Radius &amp; Diameter</h2>
+      <div class="formula-box">
+        d = 2 &times; r &nbsp;&nbsp;&nbsp; r = d &divide; 2
+      </div>
+      <div class="info-box">
+        The diameter is always exactly <strong>twice</strong> the radius. If you know one, you can always find the other.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Practice Questions</h2>
+      <div id="radius-q-area"></div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TAB 3 — CIRCUMFERENCE
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-circumference">
+
+    <div class="card">
+      <span class="module-badge">Module 3</span>
+      <h2>Circumference</h2>
+      <div class="formula-box">
+        C = &pi;d &nbsp;&nbsp;&nbsp; (pi times diameter)<br>
+        C = 2&pi;r &nbsp;&nbsp;&nbsp; (2 times pi times radius)
+      </div>
+      <div class="info-box">
+        Use <strong>&pi; = 3.14</strong> for all calculations in this course.<br>
+        Circumference is a <em>length</em> — always give the answer in linear units (cm, m, etc.)
+      </div>
+
+      <h3>Example &mdash; finding circumference from radius</h3>
+      <div class="formula-box">
+        r = 5 cm<br>
+        C = 2 &times; 3.14 &times; 5<br>
+        C = 31.4 cm
+      </div>
+
+      <h3>Example &mdash; finding circumference from diameter</h3>
+      <div class="formula-box">
+        d = 8 m<br>
+        C = 3.14 &times; 8<br>
+        C = 25.12 m
+      </div>
+
+      <h3>Example &mdash; finding diameter from circumference</h3>
+      <div class="formula-box">
+        C = 62.8 cm<br>
+        d = C &divide; &pi; = 62.8 &divide; 3.14<br>
+        d = 20 cm
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Practice Questions</h2>
+      <div id="circumference-q-area"></div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TAB 4 — AREA
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-area">
+
+    <div class="card">
+      <span class="module-badge">Module 4</span>
+      <h2>Area of a Circle</h2>
+      <div class="formula-box">
+        A = &pi;r&sup2; &nbsp;&nbsp;&nbsp; (pi times radius squared)
+      </div>
+      <div class="info-box">
+        Area measures the <em>space inside</em> the circle.<br>
+        Always use <strong>square units</strong>: cm&sup2;, m&sup2;, etc.<br>
+        If you are given the diameter, divide by 2 to get the radius <em>first</em>.
+      </div>
+
+      <h3>Example &mdash; given radius</h3>
+      <div class="formula-box">
+        r = 6 cm<br>
+        A = 3.14 &times; 6&sup2;<br>
+        A = 3.14 &times; 36<br>
+        A = 113.04 cm&sup2;
+      </div>
+
+      <h3>Example &mdash; given diameter</h3>
+      <div class="formula-box">
+        d = 10 cm &rarr; r = 10 &divide; 2 = 5 cm<br>
+        A = 3.14 &times; 5&sup2;<br>
+        A = 3.14 &times; 25<br>
+        A = 78.5 cm&sup2;
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Practice Questions</h2>
+      <div id="area-q-area"></div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TAB 5 — MIXED PRACTICE
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-mixed">
+
+    <div class="card">
+      <span class="module-badge">Module 5</span>
+      <h2>&#9733; Mixed Practice</h2>
+      <p>Questions are randomly selected from <strong>all topics</strong>: radius, diameter, circumference, and area.</p>
+      <p>Each correct answer earns <strong>1 point</strong>. Wrong answers cost no points. Keep going until you reach 50!</p>
+      <div class="info-box">
+        After every answer you will see the correct answer, a worked solution, and a button to get the next question.
+      </div>
+    </div>
+
+    <div class="card" id="mixed-card">
+      <h2>Question</h2>
+      <div id="mixed-q-area"></div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TAB 6 — ARC CHALLENGE
+  ══════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-arc">
+
+    <!-- Shown before 40 pts -->
+    <div id="arc-locked-msg" class="card">
+      <div class="locked-message">
+        <span class="lock-big">&#128274;</span>
+        <h3>Arc Challenge is Locked</h3>
+        <p>Reach <strong>40 points</strong> to unlock arc questions.</p>
+        <p style="margin-top:8px;">Current score: <strong id="arc-score-display">0</strong> / 40</p>
+      </div>
+    </div>
+
+    <!-- Shown at 40+ pts -->
+    <div id="arc-unlocked-content" style="display:none;">
+
+      <div class="card">
+        <span class="module-badge">Module 6 — Unlocked!</span>
+        <h2>&#127381; Arc Challenge</h2>
+        <p>An <strong>arc</strong> is a portion of the circumference of a circle &mdash; like a slice of the outside edge.</p>
+
+        <div class="info-box">
+          Imagine you are walking around a circular track.<br>
+          &bull; Walking all the way around = 100% of the circumference<br>
+          &bull; Walking half the track = 50% of the circumference<br>
+          &bull; Walking a quarter of the track = 25% of the circumference
+        </div>
+
+        <div class="formula-box">
+          Arc length = percentage &times; circumference<br><br>
+          25% of circle: arc = 0.25 &times; C<br>
+          50% of circle: arc = 0.50 &times; C<br>
+          75% of circle: arc = 0.75 &times; C
+        </div>
+
+        <h3>Example &mdash; two-circle walking problem</h3>
+        <div class="formula-box">
+          Circle A has circumference 80 m.<br>
+          Walk 75% of Circle A: 0.75 &times; 80 = 60 m<br><br>
+          Circle B has circumference 60 m.<br>
+          Walk 50% of Circle B: 0.50 &times; 60 = 30 m<br><br>
+          Total walked = 60 + 30 = 90 m
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Arc Practice Questions</h2>
+        <div id="arc-q-area"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTS & STATE
+═══════════════════════════════════════════════ */
+const PI = 3.14;
+const WIN_SCORE = 50;
+const ARC_UNLOCK = 40;
+const TOLERANCE = 0.05;
+
+let state = {
+  score: 0,
+  answered: 0,
+  arcUnlocked: false
+};
+
+/* ═══════════════════════════════════════════════
+   LOCAL STORAGE
+═══════════════════════════════════════════════ */
+function saveState() {
+  localStorage.setItem('circleGame_state', JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem('circleGame_state');
+  if (raw) {
+    try { state = JSON.parse(raw); } catch(e) {}
+  }
+}
+
+function resetScore() {
+  if (!confirm('Reset your score back to 0? This cannot be undone.')) return;
+  state = { score: 0, answered: 0, arcUnlocked: false };
+  saveState();
+  updateScoreUI();
+  // Rebuild question panels so they're fresh
+  initAllModules();
+}
+
+/* ═══════════════════════════════════════════════
+   SCORE & PROGRESS UI
+═══════════════════════════════════════════════ */
+function updateScoreUI() {
+  document.getElementById('hdr-score').textContent = state.score;
+  document.getElementById('hdr-answered').textContent = state.answered;
+  const pct = Math.min(100, Math.round((state.score / WIN_SCORE) * 100));
+  document.getElementById('hdr-pct').textContent = pct + '%';
+  document.getElementById('hdr-bar').style.width = pct + '%';
+  document.getElementById('arc-score-display').textContent = state.score;
+
+  // Victory
+  if (state.score >= WIN_SCORE) {
+    document.getElementById('victory-banner').classList.add('show');
+  }
+
+  // Arc unlock
+  if (state.score >= ARC_UNLOCK && !state.arcUnlocked) {
+    state.arcUnlocked = true;
+    saveState();
+    unlockArc();
+  }
+  if (state.arcUnlocked) {
+    unlockArc();
+  }
+}
+
+function awardPoint() {
+  state.score++;
+  state.answered++;
+  saveState();
+  updateScoreUI();
+}
+
+function recordWrong() {
+  state.answered++;
+  saveState();
+  updateScoreUI();
+}
+
+/* ═══════════════════════════════════════════════
+   ARC UNLOCK
+═══════════════════════════════════════════════ */
+function unlockArc() {
+  const btn = document.getElementById('tab-arc-btn');
+  btn.classList.remove('locked');
+  btn.innerHTML = '&#127381; Arc Challenge';
+  btn.onclick = function() { showTab('tab-arc', btn); };
+  document.getElementById('arc-locked-msg').style.display = 'none';
+  document.getElementById('arc-unlocked-content').style.display = 'block';
+}
+
+/* ═══════════════════════════════════════════════
+   TAB NAVIGATION
+═══════════════════════════════════════════════ */
+function showTab(tabId, btn) {
+  if (btn.classList.contains('locked')) return;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════
+   UTILITY FUNCTIONS
+═══════════════════════════════════════════════ */
+// Round to 2 decimal places
+function round2(n) { return Math.round(n * 100) / 100; }
+
+// Parse user input as a number; returns NaN if invalid
+function parseAnswer(str) {
+  if (!str || !str.trim()) return NaN;
+  // strip common unit text and whitespace
+  const cleaned = str.trim().replace(/[a-zA-Z²°%\s]/g, '');
+  return parseFloat(cleaned);
+}
+
+// Check if two numbers are close enough (for decimal rounding)
+function approxEqual(a, b, tol) {
+  return Math.abs(a - b) <= (tol !== undefined ? tol : TOLERANCE);
+}
+
+// Pick random item from array
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// Random integer between min and max (inclusive)
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+// Nice unit names
+const UNITS_LINEAR = ['cm', 'm'];
+const UNITS_AREA   = ['cm²', 'm²'];
+
+/* ═══════════════════════════════════════════════
+   QUESTION RENDERER — shared helper
+═══════════════════════════════════════════════ */
+/*
+  qData = {
+    type: 'numeric' | 'mc',
+    question: string (HTML allowed),
+    correctAnswer: number,          // for numeric
+    choices: string[],              // for mc
+    correctIndex: number,           // for mc (0-based)
+    hint: string (HTML),
+    solution: string (HTML),
+    unitLabel: string               // e.g. 'cm', 'cm²'
+  }
+*/
+function renderQuestion(container, qData, onAnswered) {
+  container.innerHTML = '';
+
+  const qBox = document.createElement('div');
+  qBox.className = 'question-box';
+
+  // Question text
+  const qText = document.createElement('div');
+  qText.className = 'question-text';
+  qText.innerHTML = qData.question;
+  qBox.appendChild(qText);
+
+  let answerGiven = false;
+
+  if (qData.type === 'mc') {
+    // Multiple choice
+    const mcDiv = document.createElement('div');
+    mcDiv.className = 'mc-options';
+    let selectedIndex = -1;
+
+    qData.choices.forEach((ch, i) => {
+      const opt = document.createElement('div');
+      opt.className = 'mc-option';
+      opt.innerHTML = `<input type="radio" name="mc_q" value="${i}"> ${ch}`;
+      opt.addEventListener('click', () => {
+        if (answerGiven) return;
+        mcDiv.querySelectorAll('.mc-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedIndex = i;
+        mcDiv.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+        opt.querySelector('input').checked = true;
+      });
+      mcDiv.appendChild(opt);
+    });
+    qBox.appendChild(mcDiv);
+
+    // Submit button
+    const submitBtn = makeSubmitBtn();
+    qBox.appendChild(submitBtn);
+
+    // Error
+    const errEl = document.createElement('div');
+    errEl.className = 'input-error';
+    errEl.textContent = 'Please select an answer first.';
+    qBox.appendChild(errEl);
+
+    // Feedback
+    const fb = makeFeedbackEl();
+    qBox.appendChild(fb);
+
+    // Hint / Solution
+    const hintBox = makeHintBox(qData.hint);
+    const solBox  = makeSolutionBox(qData.solution);
+    qBox.appendChild(hintBox);
+    qBox.appendChild(solBox);
+
+    // Button row
+    const btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+    const hintBtn = makeHintBtn(hintBox);
+    const solBtn  = makeSolBtn(solBox);
+    btnRow.appendChild(hintBtn);
+    btnRow.appendChild(solBtn);
+    qBox.appendChild(btnRow);
+
+    submitBtn.addEventListener('click', () => {
+      if (answerGiven) return;
+      if (selectedIndex === -1) { errEl.classList.add('show'); return; }
+      errEl.classList.remove('show');
+      answerGiven = true;
+
+      const correct = selectedIndex === qData.correctIndex;
+      mcDiv.querySelectorAll('.mc-option').forEach((o, i) => {
+        if (i === qData.correctIndex) o.classList.add('correct-opt');
+        else if (i === selectedIndex && !correct) o.classList.add('wrong-opt');
+      });
+
+      showFeedback(fb, correct, qData.choices[qData.correctIndex], qData.unitLabel || '');
+      solBox.classList.add('show');
+      if (correct) awardPoint(); else recordWrong();
+      if (onAnswered) {
+        const nextBtn = makeNextBtn(() => { if (onAnswered) onAnswered(); });
+        btnRow.appendChild(nextBtn);
+      }
+    });
+
+  } else {
+    // Numeric input
+    const ansRow = document.createElement('div');
+    ansRow.className = 'answer-row';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Your answer';
+    inp.setAttribute('autocomplete', 'off');
+    ansRow.appendChild(inp);
+    if (qData.unitLabel) {
+      const ul = document.createElement('span');
+      ul.textContent = qData.unitLabel;
+      ul.style.fontWeight = '600';
+      ansRow.appendChild(ul);
+    }
+    qBox.appendChild(ansRow);
+
+    const submitBtn = makeSubmitBtn();
+    qBox.appendChild(submitBtn);
+
+    const errEl = document.createElement('div');
+    errEl.className = 'input-error';
+    qBox.appendChild(errEl);
+
+    const fb = makeFeedbackEl();
+    qBox.appendChild(fb);
+
+    const hintBox = makeHintBox(qData.hint);
+    const solBox  = makeSolutionBox(qData.solution);
+    qBox.appendChild(hintBox);
+    qBox.appendChild(solBox);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+    btnRow.appendChild(makeHintBtn(hintBox));
+    btnRow.appendChild(makeSolBtn(solBox));
+    qBox.appendChild(btnRow);
+
+    function attemptSubmit() {
+      if (answerGiven) return;
+      const raw = inp.value;
+      if (!raw.trim()) { showErr(errEl, 'Please enter an answer.'); return; }
+      const val = parseAnswer(raw);
+      if (isNaN(val)) { showErr(errEl, 'Please enter a number (not letters).'); return; }
+      errEl.classList.remove('show');
+      answerGiven = true;
+      inp.disabled = true;
+
+      const correct = approxEqual(val, qData.correctAnswer);
+      showFeedback(fb, correct, qData.correctAnswer, qData.unitLabel || '');
+      solBox.classList.add('show');
+      if (correct) awardPoint(); else recordWrong();
+      if (onAnswered) {
+        const nextBtn = makeNextBtn(() => { if (onAnswered) onAnswered(); });
+        btnRow.appendChild(nextBtn);
+      }
+    }
+
+    submitBtn.addEventListener('click', attemptSubmit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') attemptSubmit(); });
+  }
+
+  container.appendChild(qBox);
+}
+
+/* DOM helpers */
+function makeSubmitBtn() {
+  const b = document.createElement('button');
+  b.className = 'btn btn-primary';
+  b.textContent = 'Submit Answer';
+  b.style.marginTop = '4px';
+  return b;
+}
+function makeNextBtn(cb) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-next';
+  b.textContent = 'Next Question →';
+  b.addEventListener('click', cb);
+  return b;
+}
+function makeHintBtn(hintBox) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-hint';
+  b.textContent = '&#128161; Show Hint';
+  b.addEventListener('click', () => hintBox.classList.toggle('show'));
+  return b;
+}
+function makeSolBtn(solBox) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-solution';
+  b.textContent = '&#128214; Show Solution';
+  b.addEventListener('click', () => solBox.classList.toggle('show'));
+  return b;
+}
+function makeHintBox(html) {
+  const d = document.createElement('div');
+  d.className = 'hint-box';
+  d.innerHTML = '<strong>Hint:</strong> ' + html;
+  return d;
+}
+function makeSolutionBox(html) {
+  const d = document.createElement('div');
+  d.className = 'solution-box';
+  d.innerHTML = '<strong>Full Solution:</strong><br>' + html;
+  return d;
+}
+function makeFeedbackEl() {
+  const d = document.createElement('div');
+  d.className = 'feedback';
+  return d;
+}
+function showFeedback(el, correct, correctVal, unit) {
+  el.classList.remove('correct', 'wrong');
+  el.classList.add('show');
+  if (correct) {
+    el.classList.add('correct');
+    el.innerHTML = '&#10003; <strong>Correct! +1 point</strong>';
+  } else {
+    el.classList.add('wrong');
+    const disp = (typeof correctVal === 'number') ? round2(correctVal) : correctVal;
+    el.innerHTML = '&#10007; <strong>Not quite.</strong> The correct answer is <strong>' + disp + (unit ? ' ' + unit : '') + '</strong>.';
+  }
+}
+function showErr(el, msg) {
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+
+/* ═══════════════════════════════════════════════
+   MODULE 1 — CIRCLE FOUNDATIONS QUESTIONS
+═══════════════════════════════════════════════ */
+function genFoundationsQuestion() {
+  const type = randInt(1, 4);
+  const u = pick(UNITS_LINEAR);
+
+  if (type === 1) {
+    // Given r, find d
+    const r = randInt(2, 15);
+    const d = r * 2;
+    return {
+      type: 'numeric',
+      question: `A circle has a radius of <strong>${r} ${u}</strong>.<br>What is the diameter?`,
+      correctAnswer: d,
+      unitLabel: u,
+      hint: 'Diameter = 2 × radius. Multiply the radius by 2.',
+      solution: `d = 2 × r<br>d = 2 × ${r}<br>d = <strong>${d} ${u}</strong>`
+    };
+  }
+  if (type === 2) {
+    // Given d, find r
+    const r = randInt(2, 15);
+    const d = r * 2;
+    return {
+      type: 'numeric',
+      question: `A circle has a diameter of <strong>${d} ${u}</strong>.<br>What is the radius?`,
+      correctAnswer: r,
+      unitLabel: u,
+      hint: 'Radius = diameter ÷ 2. Divide the diameter by 2.',
+      solution: `r = d ÷ 2<br>r = ${d} ÷ 2<br>r = <strong>${r} ${u}</strong>`
+    };
+  }
+  if (type === 3) {
+    // Multiple choice — which measurement?
+    const descriptions = [
+      { desc: 'The distance from the center of a circle to its edge', answer: 'Radius' },
+      { desc: 'The distance all the way around a circle', answer: 'Circumference' },
+      { desc: 'The distance across a circle through its center', answer: 'Diameter' },
+      { desc: 'The amount of space inside a circle', answer: 'Area' }
+    ];
+    const item = pick(descriptions);
+    const choices = ['Radius', 'Diameter', 'Circumference', 'Area'];
+    const ci = choices.indexOf(item.answer);
+    return {
+      type: 'mc',
+      question: `Which term describes: <em>"${item.desc}"</em>?`,
+      choices,
+      correctIndex: ci,
+      hint: 'Think about what each word means. Radius starts from the center, diameter goes all the way across...',
+      solution: `The answer is <strong>${item.answer}</strong>.<br>${item.desc} &rarr; that is the definition of ${item.answer}.`
+    };
+  }
+  // type 4 — true/false as mc
+  const r4 = randInt(3, 12);
+  const d4 = r4 * 2;
+  const wrong = d4 + pick([-2, 2, 4]);
+  const choices = [d4 + ' ' + u, wrong + ' ' + u];
+  const shuffle = Math.random() > 0.5;
+  const finalChoices = shuffle ? [choices[1], choices[0]] : choices;
+  const ci = shuffle ? 1 : 0;
+  return {
+    type: 'mc',
+    question: `A circle has radius = <strong>${r4} ${u}</strong>.<br>Which of the following is the correct diameter?`,
+    choices: finalChoices,
+    correctIndex: ci,
+    hint: 'Diameter = 2 × radius. Calculate 2 × ' + r4 + '.',
+    solution: `d = 2 × ${r4} = <strong>${d4} ${u}</strong>`
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   MODULE 2 — RADIUS & DIAMETER QUESTIONS
+═══════════════════════════════════════════════ */
+function genRadiusQuestion() {
+  const u = pick(UNITS_LINEAR);
+  const type = randInt(1, 3);
+
+  if (type === 1) {
+    const r = randInt(3, 20);
+    return {
+      type: 'numeric',
+      question: `A circle has radius = <strong>${r} ${u}</strong>.<br>What is the diameter?`,
+      correctAnswer: r * 2,
+      unitLabel: u,
+      hint: 'Diameter = 2 × radius',
+      solution: `d = 2 × r = 2 × ${r} = <strong>${r*2} ${u}</strong>`
+    };
+  }
+  if (type === 2) {
+    const r = randInt(3, 20);
+    const d = r * 2;
+    return {
+      type: 'numeric',
+      question: `A circle has diameter = <strong>${d} ${u}</strong>.<br>What is the radius?`,
+      correctAnswer: r,
+      unitLabel: u,
+      hint: 'Radius = diameter ÷ 2',
+      solution: `r = d ÷ 2 = ${d} ÷ 2 = <strong>${r} ${u}</strong>`
+    };
+  }
+  // type 3 — two-step: given r of one circle, find d of a related circle
+  const r = randInt(4, 14);
+  const d = r * 2;
+  const factor = pick([2, 3]);
+  const newD = d * factor;
+  return {
+    type: 'numeric',
+    question: `Circle A has radius = <strong>${r} ${u}</strong>.<br>Circle B has a diameter that is <strong>${factor} times</strong> as large as Circle A's diameter.<br>What is the diameter of Circle B?`,
+    correctAnswer: newD,
+    unitLabel: u,
+    hint: `First find Circle A's diameter: d = 2 × ${r}. Then multiply by ${factor}.`,
+    solution: `Circle A diameter = 2 × ${r} = ${d} ${u}<br>Circle B diameter = ${factor} × ${d} = <strong>${newD} ${u}</strong>`
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   MODULE 3 — CIRCUMFERENCE QUESTIONS
+═══════════════════════════════════════════════ */
+function genCircumferenceQuestion() {
+  const u = pick(UNITS_LINEAR);
+  const type = randInt(1, 4);
+
+  if (type === 1) {
+    // Given r, find C
+    const r = randInt(2, 15);
+    const C = round2(2 * PI * r);
+    return {
+      type: 'numeric',
+      question: `A circle has radius = <strong>${r} ${u}</strong>.<br>What is the circumference? (Use π = 3.14)`,
+      correctAnswer: C,
+      unitLabel: u,
+      hint: 'Use C = 2πr. Multiply 2 × 3.14 × radius.',
+      solution: `C = 2 × π × r<br>C = 2 × 3.14 × ${r}<br>C = 6.28 × ${r}<br>C = <strong>${C} ${u}</strong>`
+    };
+  }
+  if (type === 2) {
+    // Given d, find C
+    const d = randInt(4, 20);
+    const C = round2(PI * d);
+    return {
+      type: 'numeric',
+      question: `A circle has diameter = <strong>${d} ${u}</strong>.<br>What is the circumference? (Use π = 3.14)`,
+      correctAnswer: C,
+      unitLabel: u,
+      hint: 'Use C = πd. Multiply 3.14 × diameter.',
+      solution: `C = π × d<br>C = 3.14 × ${d}<br>C = <strong>${C} ${u}</strong>`
+    };
+  }
+  if (type === 3) {
+    // Given C, find d
+    const d = pick([4, 5, 6, 8, 10, 12, 14, 15, 20]);
+    const C = round2(PI * d);
+    return {
+      type: 'numeric',
+      question: `A circle has circumference = <strong>${C} ${u}</strong>.<br>What is the diameter? (Use π = 3.14)`,
+      correctAnswer: d,
+      unitLabel: u,
+      hint: 'Rearrange C = πd to get d = C ÷ π. Divide the circumference by 3.14.',
+      solution: `C = π × d<br>d = C ÷ π<br>d = ${C} ÷ 3.14<br>d = <strong>${d} ${u}</strong>`
+    };
+  }
+  // type 4 — Given C, find r
+  const r4 = pick([3, 4, 5, 6, 7, 8, 9, 10]);
+  const C4 = round2(2 * PI * r4);
+  return {
+    type: 'numeric',
+    question: `A circle has circumference = <strong>${C4} ${u}</strong>.<br>What is the radius? (Use π = 3.14)`,
+    correctAnswer: r4,
+    unitLabel: u,
+    hint: 'First find diameter: d = C ÷ π. Then find radius: r = d ÷ 2.',
+    solution: `d = C ÷ π = ${C4} ÷ 3.14 = ${r4*2} ${u}<br>r = d ÷ 2 = ${r4*2} ÷ 2 = <strong>${r4} ${u}</strong>`
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   MODULE 4 — AREA QUESTIONS
+═══════════════════════════════════════════════ */
+function genAreaQuestion() {
+  const uL = pick(UNITS_LINEAR);
+  const uA = uL === 'cm' ? 'cm²' : 'm²';
+  const type = randInt(1, 4);
+
+  if (type === 1) {
+    // Given r, find A
+    const r = randInt(2, 12);
+    const A = round2(PI * r * r);
+    return {
+      type: 'numeric',
+      question: `A circle has radius = <strong>${r} ${uL}</strong>.<br>What is the area? (Use π = 3.14)`,
+      correctAnswer: A,
+      unitLabel: uA,
+      hint: 'Use A = πr². Square the radius first, then multiply by 3.14.',
+      solution: `A = π × r²<br>A = 3.14 × ${r}²<br>A = 3.14 × ${r*r}<br>A = <strong>${A} ${uA}</strong>`
+    };
+  }
+  if (type === 2) {
+    // Given d, find A (two-step)
+    const r = randInt(2, 12);
+    const d = r * 2;
+    const A = round2(PI * r * r);
+    return {
+      type: 'numeric',
+      question: `A circle has diameter = <strong>${d} ${uL}</strong>.<br>What is the area? (Use π = 3.14)`,
+      correctAnswer: A,
+      unitLabel: uA,
+      hint: `First find the radius: r = ${d} ÷ 2. Then use A = πr².`,
+      solution: `Step 1: r = d ÷ 2 = ${d} ÷ 2 = ${r} ${uL}<br>Step 2: A = π × r²<br>A = 3.14 × ${r}²<br>A = 3.14 × ${r*r}<br>A = <strong>${A} ${uA}</strong>`
+    };
+  }
+  if (type === 3) {
+    // Multiple choice — which area is correct for given r?
+    const r = randInt(3, 10);
+    const correctA = round2(PI * r * r);
+    const wrongA1  = round2(PI * r * 2);        // common mistake: πd instead of πr²
+    const wrongA2  = round2(PI * (r+1) * (r+1));
+    const wrongA3  = round2(2 * PI * r);
+    const choices  = [correctA + ' ' + uA, wrongA1 + ' ' + uA, wrongA2 + ' ' + uA, wrongA3 + ' ' + uA];
+    // shuffle
+    const shuffled = choices.map((v,i) => ({v,i})).sort(() => Math.random()-0.5);
+    const ci = shuffled.findIndex(x => x.i === 0);
+    return {
+      type: 'mc',
+      question: `A circle has radius = <strong>${r} ${uL}</strong>.<br>Which value is the correct area? (π = 3.14)`,
+      choices: shuffled.map(x => x.v),
+      correctIndex: ci,
+      hint: `Use A = πr². Calculate 3.14 × ${r} × ${r}.`,
+      solution: `A = π × r² = 3.14 × ${r}² = 3.14 × ${r*r} = <strong>${correctA} ${uA}</strong>`
+    };
+  }
+  // type 4 — word problem
+  const r4 = randInt(3, 10);
+  const A4 = round2(PI * r4 * r4);
+  const names = ['a pizza', 'a manhole cover', 'a garden pond', 'a circular rug', 'a coin'];
+  const thing = pick(names);
+  return {
+    type: 'numeric',
+    question: `The radius of ${thing} is <strong>${r4} ${uL}</strong>.<br>What is the area of ${thing}? (Use π = 3.14)`,
+    correctAnswer: A4,
+    unitLabel: uA,
+    hint: 'Area = πr². Square the radius, then multiply by 3.14.',
+    solution: `A = 3.14 × ${r4}² = 3.14 × ${r4*r4} = <strong>${A4} ${uA}</strong>`
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   MODULE 5 — MIXED PRACTICE (calls above generators)
+═══════════════════════════════════════════════ */
+function genMixedQuestion() {
+  const generators = [genFoundationsQuestion, genRadiusQuestion, genCircumferenceQuestion, genAreaQuestion];
+  return pick(generators)();
+}
+
+/* ═══════════════════════════════════════════════
+   MODULE 6 — ARC CHALLENGE QUESTIONS
+═══════════════════════════════════════════════ */
+const ARC_PERCENTS = [0.25, 0.50, 0.75];
+const ARC_LABELS   = { 0.25: '25%', 0.50: '50%', 0.75: '75%' };
+
+function arcCircumference(r) { return round2(2 * PI * r); }
+
+function genArcQuestion() {
+  const uL = pick(UNITS_LINEAR);
+  const uA = uL === 'cm' ? 'cm²' : 'm²';
+  const type = randInt(1, 4);
+
+  if (type === 1) {
+    // Basic: given circumference, find arc
+    const C = pick([20, 24, 28, 32, 36, 40, 44, 48, 60, 80, 100]);
+    const pct = pick(ARC_PERCENTS);
+    const arc = round2(pct * C);
+    const pctLabel = ARC_LABELS[pct];
+    return {
+      type: 'numeric',
+      question: `A circle has circumference <strong>${C} ${uL}</strong>.<br>What is <strong>${pctLabel}</strong> of the circle (the arc length)?`,
+      correctAnswer: arc,
+      unitLabel: uL,
+      hint: `Multiply ${pctLabel} (as a decimal) by the circumference: ${pct} × ${C}.`,
+      solution: `Arc = ${pct} × C<br>Arc = ${pct} × ${C}<br>Arc = <strong>${arc} ${uL}</strong>`
+    };
+  }
+
+  if (type === 2) {
+    // Given radius, find arc
+    const r = pick([3, 4, 5, 6, 7, 8, 10]);
+    const C = arcCircumference(r);
+    const pct = pick(ARC_PERCENTS);
+    const arc = round2(pct * C);
+    const pctLabel = ARC_LABELS[pct];
+    return {
+      type: 'numeric',
+      question: `A circle has radius <strong>${r} ${uL}</strong>.<br>A student walks around <strong>${pctLabel}</strong> of the circle.<br>How far did the student walk?`,
+      correctAnswer: arc,
+      unitLabel: uL,
+      hint: `First find the circumference: C = 2 × 3.14 × ${r}. Then take ${pctLabel} of it.`,
+      solution: `Step 1: C = 2 × 3.14 × ${r} = ${C} ${uL}<br>Step 2: Arc = ${pct} × ${C} = <strong>${arc} ${uL}</strong>`
+    };
+  }
+
+  if (type === 3) {
+    // Two-circle walking problem (both given as circumferences)
+    const C1 = pick([20, 24, 32, 36, 40, 48, 60, 80]);
+    const C2 = pick([20, 24, 28, 32, 40, 50, 60]);
+    const pct1 = pick(ARC_PERCENTS);
+    const pct2 = pick(ARC_PERCENTS);
+    const arc1 = round2(pct1 * C1);
+    const arc2 = round2(pct2 * C2);
+    const total = round2(arc1 + arc2);
+    const l1 = ARC_LABELS[pct1], l2 = ARC_LABELS[pct2];
+    return {
+      type: 'numeric',
+      question: `A person walks around <strong>${l1}</strong> of a circle with circumference <strong>${C1} ${uL}</strong>,<br>then around <strong>${l2}</strong> of a circle with circumference <strong>${C2} ${uL}</strong>.<br>How far did they walk in total?`,
+      correctAnswer: total,
+      unitLabel: uL,
+      hint: `Find the arc for each circle separately: ${pct1} × ${C1} and ${pct2} × ${C2}. Then add them together.`,
+      solution: `Circle 1 arc = ${pct1} × ${C1} = ${arc1} ${uL}<br>Circle 2 arc = ${pct2} × ${C2} = ${arc2} ${uL}<br>Total = ${arc1} + ${arc2} = <strong>${total} ${uL}</strong>`
+    };
+  }
+
+  // type 4 — Two circles given as diameters
+  const d1 = pick([10, 12, 14, 16, 18, 20, 24]);
+  const d2 = pick([8, 10, 12, 14, 16, 20]);
+  const C1b = round2(PI * d1);
+  const C2b = round2(PI * d2);
+  const p1  = pick(ARC_PERCENTS);
+  const p2  = pick(ARC_PERCENTS);
+  const a1  = round2(p1 * C1b);
+  const a2  = round2(p2 * C2b);
+  const tot = round2(a1 + a2);
+  const l1 = ARC_LABELS[p1], l2 = ARC_LABELS[p2];
+  return {
+    type: 'numeric',
+    question: `Circle A has diameter <strong>${d1} ${uL}</strong>. Circle B has diameter <strong>${d2} ${uL}</strong>.<br>A man walks around <strong>${l1}</strong> of Circle A and <strong>${l2}</strong> of Circle B.<br>How far did he walk in total?`,
+    correctAnswer: tot,
+    unitLabel: uL,
+    hint: `First find each circumference using C = πd (3.14 × diameter). Then take the given % of each and add.`,
+    solution: `Circle A: C = 3.14 × ${d1} = ${C1b} ${uL} → ${l1}: ${p1} × ${C1b} = ${a1} ${uL}<br>Circle B: C = 3.14 × ${d2} = ${C2b} ${uL} → ${l2}: ${p2} × ${C2b} = ${a2} ${uL}<br>Total = ${a1} + ${a2} = <strong>${tot} ${uL}</strong>`
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   QUEUE-BASED MODULE RENDERER
+   Renders a fixed queue of N questions; "Next" moves forward.
+═══════════════════════════════════════════════ */
+function makeModuleQueue(container, generator, count) {
+  let idx = 0;
+  const questions = [];
+  for (let i = 0; i < count; i++) questions.push(generator());
+
+  function showCurrent() {
+    if (idx >= questions.length) {
+      container.innerHTML = '<div class="info-box" style="text-align:center;padding:20px;"><strong>Great work!</strong> You completed all questions in this section.<br>Head to <em>Mixed Practice</em> to keep earning points!</div>';
+      return;
+    }
+    renderQuestion(container, questions[idx], () => { idx++; showCurrent(); });
+  }
+  showCurrent();
+}
+
+/* ═══════════════════════════════════════════════
+   INFINITE MIXED PRACTICE
+═══════════════════════════════════════════════ */
+function startMixedPractice(container) {
+  function next() {
+    renderQuestion(container, genMixedQuestion(), next);
+  }
+  next();
+}
+
+/* ═══════════════════════════════════════════════
+   INFINITE ARC PRACTICE
+═══════════════════════════════════════════════ */
+function startArcPractice(container) {
+  function next() {
+    renderQuestion(container, genArcQuestion(), next);
+  }
+  next();
+}
+
+/* ═══════════════════════════════════════════════
+   INIT ALL MODULES
+═══════════════════════════════════════════════ */
+function initAllModules() {
+  makeModuleQueue(document.getElementById('foundations-q-area'), genFoundationsQuestion, 6);
+  makeModuleQueue(document.getElementById('radius-q-area'),      genRadiusQuestion,      6);
+  makeModuleQueue(document.getElementById('circumference-q-area'), genCircumferenceQuestion, 6);
+  makeModuleQueue(document.getElementById('area-q-area'),        genAreaQuestion,         6);
+  startMixedPractice(document.getElementById('mixed-q-area'));
+
+  if (state.arcUnlocked) {
+    startArcPractice(document.getElementById('arc-q-area'));
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════ */
+loadState();
+updateScoreUI();
+initAllModules();
+
+// If arc was already unlocked on load, init its questions too
+if (state.arcUnlocked) {
+  startArcPractice(document.getElementById('arc-q-area'));
+}
+
+// Watch for arc unlock to init arc questions dynamically
+(function watchArcUnlock() {
+  const orig = window.unlockArc;
+  window.unlockArc = function() {
+    orig();
+    // Only init arc once
+    const arcEl = document.getElementById('arc-q-area');
+    if (!arcEl.hasChildNodes()) {
+      startArcPractice(arcEl);
+    }
+  };
+})();
+</script>
+</body>
+</html>
